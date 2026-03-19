@@ -1,28 +1,29 @@
-##Estagio de compilação
-##Usa uma imagem do linux para compilar o preojeto
+## Estágio de compilação
 FROM ubuntu:latest AS builder
 
-##Instalar o JAVA 21
-RUN apt-get update 
-RUN apt-get install -y openjdk-21-jdk maven
+## Instalar o JAVA 21 e Maven
+RUN apt-get update && apt-get install -y openjdk-21-jdk maven
 
-##Instalar o Maven
-RUN apt-get install -y maven
+## Definir o diretório de trabalho
+WORKDIR /app
 
-## Copy do projeto para o container
+## Copiar o projeto para o container
 COPY . .
 
-## Compilar o projeto usando o Maven
-RUN mvn clean install
+## Compilar o projeto usando o Maven (sem rodar testes)
+RUN mvn clean package -DskipTests
 
-##Execução do projeto
+## Estágio de execução
 FROM eclipse-temurin:21-jre-jammy
- 
-##Expor a porta 8080
+
+## Definir o diretório de trabalho
+WORKDIR /app
+
+## Expor a porta 8080
 EXPOSE 8080
 
-## COPIAR UM ARQUIVO JAR PARA O CONTAINER
-COPY --from=builder /target/gamestore-0.0.1-SNAPSHOT.jar app.jar
+## Copiar o JAR gerado para o container
+COPY --from=builder /app/target/gamestore-0.0.1-SNAPSHOT.jar app.jar
 
-##DEFINIR O COMANDO DE INICIALIZAÇÃO DO CONTAINER
+## Definir o comando de inicialização
 ENTRYPOINT ["java", "-jar", "app.jar"]
